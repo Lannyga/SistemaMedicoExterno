@@ -1,0 +1,649 @@
+<div class="smx-shell-glass" [class.is-collapsed]="menuColapsado">
+  <!-- TOPBAR FLOTANTE DE VIDRIO -->
+  <header class="smx-topbar glass-base">
+    <div class="smx-topbar__left">
+      <div class="smx-topbar__brand">
+        <button
+          type="button"
+          class="smx-icon-btn smx-icon-btn--collapse"
+          [class.is-collapsed]="menuColapsado"
+          (click)="menuColapsado = !menuColapsado"
+          [title]="menuColapsado ? 'Expandir barra lateral' : 'Colapsar barra lateral'"
+          aria-label="Alternar barra lateral">
+          <svg class="smx-collapse-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <rect class="bar bar-top" x="4" y="6" width="16" height="2" rx="1" fill="currentColor" />
+            <rect class="bar bar-mid" x="4" y="11" width="16" height="2" rx="1" fill="currentColor" />
+            <rect class="bar bar-bot" x="4" y="16" width="16" height="2" rx="1" fill="currentColor" />
+          </svg>
+        </button>
+        <div class="smx-cross-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
+            <path d="M10.25 4.5h3.5v5.75h5.75v3.5h-5.75v5.75h-3.5v-5.75H4.5v-3.5h5.75z" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="smx-topbar__titles">
+          <strong>SISMEDEX</strong>
+          <span>Sistema Médico Externo</span>
+        </div>
+      </div>
+
+      <div class="smx-topbar__search">
+        <ion-icon name="search-outline"></ion-icon>
+        <input type="text" [(ngModel)]="busquedaGlobal" (keyup.enter)="buscarDesdeTopbar()" placeholder="Buscar paciente, CI o historial…" />
+      </div>
+    </div>
+
+    <!-- Fecha y hora centrada con marco animado en movimiento -->
+    <div class="smx-clock-frame" [class.is-paused]="movimientoPausado" aria-live="off">
+      <div class="smx-clock-inner tabular">
+        <ion-icon name="time-outline"></ion-icon>
+        <span>{{ ahora | date:'dd MMM, yyyy' }}</span>
+        <span class="smx-clock-dot">·</span>
+        <strong>{{ ahora | date:'HH:mm:ss' }}</strong>
+      </div>
+    </div>
+
+    <div class="smx-topbar__right">
+      <button type="button" class="smx-icon-btn smx-icon-btn--motion" [class.is-paused]="movimientoPausado" (click)="alternarMovimiento()"
+        [title]="movimientoPausado ? 'Reanudar luces del fondo' : 'Pausar luces del fondo'"
+        [attr.aria-label]="movimientoPausado ? 'Reanudar movimiento' : 'Pausar movimiento'">
+        <ion-icon [name]="movimientoPausado ? 'play-outline' : 'pause-outline'"></ion-icon>
+      </button>
+      <button type="button" class="smx-icon-btn smx-icon-btn--theme" [class.is-dark]="oscuro" (click)="alternarTema()"
+        [title]="oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+        [attr.aria-label]="oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+        <ion-icon name="sunny-outline" class="smx-t-sun"></ion-icon>
+        <ion-icon name="moon-outline" class="smx-t-moon"></ion-icon>
+      </button>
+      <div class="smx-profile-wrap" *ngIf="medico" #perfilWrap>
+        <button
+          type="button"
+          class="smx-doctor-pill"
+          [class.is-open]="perfilAbierto"
+          (click)="alternarPerfil($event)"
+          [attr.aria-expanded]="perfilAbierto"
+          aria-haspopup="dialog"
+          aria-label="Abrir perfil médico lateral">
+          <span class="smx-avatar">
+            <img *ngIf="avatarFoto" [src]="avatarFoto" [alt]="medico.nombreCompleto" class="smx-avatar-img" />
+            <ng-container *ngIf="!avatarFoto">{{ iniciales(medico.nombreCompleto) }}</ng-container>
+          </span>
+          <div class="smx-doctor-pill__info">
+            <strong>{{ medico.nombreCompleto }}</strong>
+            <span>{{ medico.especialidadNombre || medico.cargo }}</span>
+          </div>
+          <ion-icon name="chevron-forward-outline" class="smx-doctor-pill__caret"></ion-icon>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="smx-workspace">
+    <!-- SIDEBAR FLOTANTE DE VIDRIO -->
+    <aside class="smx-sidebar glass-base" [class.is-collapsed]="menuColapsado">
+      <nav class="smx-nav" aria-label="Navegación clínica">
+        <button type="button" [class.is-active]="vista === 'inicio'" (click)="irAVista('inicio')" [attr.title]="menuColapsado ? 'Panel clínico' : null">
+          <ion-icon name="grid-outline"></ion-icon>
+          <span class="smx-nav-label">Panel clínico</span>
+        </button>
+        <button type="button" [class.is-active]="vista === 'fichas'" (click)="irAVista('fichas')" [attr.title]="menuColapsado ? 'Fichas derivadas' : null">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <span class="smx-nav-label">Fichas derivadas</span>
+        </button>
+        <button type="button" [class.is-active]="vista === 'pacientes'" (click)="irAVista('pacientes')" [attr.title]="menuColapsado ? 'Expedientes' : null">
+          <ion-icon name="folder-open-outline"></ion-icon>
+          <span class="smx-nav-label">Expedientes</span>
+        </button>
+        <button type="button" [class.is-active]="vista === 'resultados'" (click)="irAVista('resultados')" [attr.title]="menuColapsado ? 'Resultados' : null">
+          <ion-icon name="flask-outline"></ion-icon>
+          <span class="smx-nav-label">Resultados</span>
+        </button>
+      </nav>
+
+      <div class="smx-sidebar__foot">
+        <button type="button" (click)="cerrarSesion()" [attr.title]="menuColapsado ? 'Cerrar sesión' : null">
+          <ion-icon name="log-out-outline"></ion-icon>
+          <span class="smx-nav-label">Cerrar sesión</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="smx-body">
+      <div class="smx-alert smx-alert--err" *ngIf="error" role="alert">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ error }}</span>
+      </div>
+      <div class="smx-alert smx-alert--ok" *ngIf="exito" role="status">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        <span>{{ exito }}</span>
+      </div>
+
+      <!-- ═══ INICIO: PANEL CLÍNICO (CareUI: calma hasta que importa) ═══ -->
+      <section *ngIf="vista === 'inicio'" class="smx-stack">
+        <div class="smx-kpis" *ngIf="resumen">
+          <article class="smx-kpi">
+            <span class="smx-kpi__label">Fichas desde hoy</span>
+            <strong class="tabular">{{ resumen.kpis.fichasHoy }}</strong>
+            <small>Agenda derivada</small>
+          </article>
+          <article class="smx-kpi" [class.is-attention]="resumen.kpis.interconsultasPendientes > 0">
+            <span class="smx-kpi__label">Pendientes de horario</span>
+            <strong class="tabular">{{ resumen.kpis.interconsultasPendientes }}</strong>
+            <small>Requieren asignación</small>
+          </article>
+          <article class="smx-kpi">
+            <span class="smx-kpi__label">Laboratorio pendiente</span>
+            <strong class="tabular">{{ resumen.kpis.solicitudesLabPendientes }}</strong>
+            <small>Órdenes abiertas</small>
+          </article>
+          <article class="smx-kpi">
+            <span class="smx-kpi__label">Imagenología pendiente</span>
+            <strong class="tabular">{{ resumen.kpis.solicitudesImagenPendientes }}</strong>
+            <small>Estudios por informar</small>
+          </article>
+          <article class="smx-kpi is-ok-subtle">
+            <span class="smx-kpi__label">Resultados emitidos</span>
+            <strong class="tabular">{{ resumen.kpis.resultadosEmitidos }}</strong>
+            <small>Sincronizados con INTEGRA</small>
+          </article>
+        </div>
+
+        <div class="smx-panel">
+          <div class="smx-panel__head">
+            <div>
+              <h2>Cola clínica prioritaria</h2>
+              <p>Fichas derivadas desde INTEGRA listas para asignar horario o evaluar.</p>
+            </div>
+            <button type="button" class="smx-btn smx-btn--ghost" (click)="irAVista('fichas')">Ver todas las fichas</button>
+          </div>
+          <div class="smx-table-wrap" *ngIf="fichasPrioritarias.length; else sinFichasInicio">
+            <table class="smx-table">
+              <thead>
+                <tr><th>Fecha / Hora</th><th>Paciente</th><th>Especialidad</th><th>Estado</th><th class="align-right">Acción</th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let f of fichasPrioritarias">
+                  <td class="tabular">{{ f.fecha }} <span *ngIf="f.hora">· {{ f.hora }}</span></td>
+                  <td><strong>{{ f.pacienteNombre }}</strong></td>
+                  <td>{{ f.especialidad }}</td>
+                  <td><span class="smx-badge" [ngClass]="claseEstado(f.estado, f.urgente)">{{ f.urgente ? 'Urgente' : f.estado }}</span></td>
+                  <td class="align-right">
+                    <button type="button" class="smx-btn-xs" (click)="irAVista('fichas'); abrirAsignarHorario(f)">Asignar horario</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ng-template #sinFichasInicio>
+            <div class="smx-empty-state">
+              <ion-icon name="calendar-clear-outline"></ion-icon>
+              <strong>Sin fichas derivadas pendientes</strong>
+              <span>Cuando Consulta Externa de INTEGRA derive pacientes, aparecerán aquí automáticamente.</span>
+            </div>
+          </ng-template>
+        </div>
+      </section>
+
+      <!-- ═══ FICHAS DERIVADAS (unificada + asignación de horario) ═══ -->
+      <section *ngIf="vista === 'fichas'" class="smx-stack">
+        <div class="smx-toolbar">
+          <div class="smx-search">
+            <ion-icon name="search-outline"></ion-icon>
+            <input type="text" [(ngModel)]="busquedaFichas" (keyup.enter)="cargarFichas()" placeholder="Buscar paciente, CI o motivo de derivación…" />
+          </div>
+          <button type="button" class="smx-btn smx-btn--primary" (click)="cargarFichas()">Buscar</button>
+        </div>
+
+        <div class="smx-filter-pills" role="tablist" aria-label="Filtrar fichas derivadas">
+          <button type="button" [class.is-active]="filtroEstadoFichas === 'todas'" (click)="filtroEstadoFichas = 'todas'">Todas ({{ fichasDerivadas.length }})</button>
+          <button type="button" [class.is-active]="filtroEstadoFichas === 'pendientes'" (click)="filtroEstadoFichas = 'pendientes'">Pendientes</button>
+          <button type="button" [class.is-active]="filtroEstadoFichas === 'urgentes'" (click)="filtroEstadoFichas = 'urgentes'">Urgentes</button>
+          <button type="button" [class.is-active]="filtroEstadoFichas === 'programadas'" (click)="filtroEstadoFichas = 'programadas'">Con horario</button>
+        </div>
+
+        <!-- Drawer / panel inline para asignar horario según disponibilidad del doctor -->
+        <div class="smx-panel smx-schedule-panel" *ngIf="fichaEnHorario as fh">
+          <div class="smx-panel__head">
+            <div>
+              <span class="smx-eyebrow">Asignación de horario</span>
+              <h3>{{ fh.pacienteNombre }} · {{ fh.especialidad }}</h3>
+              <p>{{ fh.motivo }}</p>
+            </div>
+            <button type="button" class="smx-icon-btn" (click)="cerrarAsignarHorario()" aria-label="Cerrar selector de horario">
+              <ion-icon name="close-outline"></ion-icon>
+            </button>
+          </div>
+
+          <div class="smx-schedule-grid">
+            <label class="smx-field">
+              <span>Fecha de atención</span>
+              <input type="date" [(ngModel)]="horarioFecha" />
+            </label>
+            <div class="smx-field">
+              <span>Horario disponible del médico</span>
+              <div class="smx-slots">
+                <button
+                  type="button"
+                  *ngFor="let s of slotsDisponibles"
+                  class="smx-slot tabular"
+                  [class.is-selected]="horarioHora === s"
+                  (click)="horarioHora = s">
+                  {{ s }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <label class="smx-field">
+            <span>Indicación u observación (opcional)</span>
+            <input type="text" [(ngModel)]="horarioObs" placeholder="Ej. Traer resultados previos de laboratorio" />
+          </label>
+
+          <div class="smx-actions-end">
+            <button type="button" class="smx-btn smx-btn--ghost" (click)="cerrarAsignarHorario()">Cancelar</button>
+            <button type="button" class="smx-btn smx-btn--primary" [disabled]="guardandoHorario" (click)="guardarHorarioAsignado()">
+              {{ guardandoHorario ? 'Guardando…' : 'Confirmar horario (' + horarioFecha + ' · ' + horarioHora + ')' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="smx-panel">
+          <div class="smx-table-wrap">
+            <table class="smx-table">
+              <thead>
+                <tr>
+                  <th>Fecha / Hora</th>
+                  <th>Paciente</th>
+                  <th>Especialidad / Motivo</th>
+                  <th>Médico</th>
+                  <th>Estado</th>
+                  <th class="align-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let f of fichasFiltradas" [class.is-selected-row]="fichaEnHorario?.uid === f.uid">
+                  <td class="tabular">
+                    <strong>{{ f.fecha }}</strong>
+                    <div class="smx-subcell">{{ f.hora ? f.hora : 'Sin horario' }}</div>
+                  </td>
+                  <td>
+                    <strong>{{ f.pacienteNombre }}</strong>
+                    <div class="smx-subcell" *ngIf="f.ci">CI: {{ f.ci }}</div>
+                  </td>
+                  <td>
+                    <strong>{{ f.especialidad }}</strong>
+                    <div class="smx-subcell">{{ f.motivo }}</div>
+                  </td>
+                  <td>{{ f.medico }}</td>
+                  <td>
+                    <span class="smx-badge" [ngClass]="claseEstado(f.estado, f.urgente)">
+                      {{ f.urgente ? 'Urgente · ' : '' }}{{ f.estado }}
+                    </span>
+                  </td>
+                  <td class="smx-row-actions">
+                    <button type="button" class="smx-btn-xs is-primary" (click)="abrirAsignarHorario(f)">Horario</button>
+                    <button type="button" class="smx-btn-xs" [disabled]="!f.pacienteId" (click)="abrirExpediente(f.pacienteId)">Expediente</button>
+                    <button type="button" class="smx-btn-xs" [disabled]="!f.pacienteId" (click)="prepararResultadoPara(f.pacienteId, f.pacienteNombre, f.origen === 'interconsulta' ? 'interconsulta' : 'nota_consulta', f.origen === 'interconsulta' ? { interconsultaId: f.id } : {})">Evaluar</button>
+                  </td>
+                </tr>
+                <tr *ngIf="!fichasFiltradas.length">
+                  <td colspan="6">
+                    <div class="smx-empty-state">
+                      <ion-icon name="document-text-outline"></ion-icon>
+                      <strong>No hay fichas derivadas con este filtro</strong>
+                      <span>Pruebe otra búsqueda o espere derivaciones desde Consulta Externa de INTEGRA.</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PACIENTES Y EXPEDIENTE (Medplum Master-Detail + PatientBanner + Timeline) ═══ -->
+      <section *ngIf="vista === 'pacientes'" class="smx-master-detail">
+        <!-- Master -->
+        <aside class="smx-panel smx-master">
+          <div class="smx-search">
+            <ion-icon name="search-outline"></ion-icon>
+            <input type="text" [(ngModel)]="busquedaPaciente" (keyup.enter)="buscarPacientes()" placeholder="CI o nombre…" />
+          </div>
+          <ul class="smx-patient-list">
+            <li *ngFor="let p of pacientes" [class.is-selected]="expediente?.paciente?.id === p.id" (click)="abrirExpediente(p.id)">
+              <span class="smx-avatar">{{ iniciales(p.nombreCompleto) }}</span>
+              <div class="smx-patient-list__meta">
+                <strong>{{ p.nombreCompleto }}</strong>
+                <small class="tabular">CI {{ p.ciCompleto || 'S/D' }} · {{ p.estadoAfiliacion }}</small>
+              </div>
+              <span class="smx-dot-danger" *ngIf="p.alergiasActivas > 0" [title]="p.alergiasActivas + ' alergia(s) activa(s)'"></span>
+            </li>
+            <li *ngIf="!pacientes.length" class="smx-empty-inline">Sin pacientes encontrados.</li>
+          </ul>
+        </aside>
+
+        <!-- Detail -->
+        <div class="smx-detail">
+          <ng-container *ngIf="expediente as exp; else elegirPaciente">
+            <!-- PatientBanner persistente (CareUI one-liner) -->
+            <section class="smx-patient-banner">
+              <span class="smx-avatar is-lg">{{ iniciales(exp.paciente.nombreCompleto) }}</span>
+              <div class="smx-patient-banner__info">
+                <h2>{{ exp.paciente.nombreCompleto }}</h2>
+                <p class="tabular">
+                  CI <strong>{{ exp.paciente.ciCompleto || 'S/D' }}</strong>
+                  <span class="smx-sep">·</span>
+                  Afiliación <strong>{{ exp.paciente.estadoAfiliacion }}</strong>
+                  <span class="smx-sep" *ngIf="exp.paciente.fechaNacimiento">·</span>
+                  <span *ngIf="exp.paciente.fechaNacimiento">Nac. {{ exp.paciente.fechaNacimiento }}</span>
+                  <span class="smx-sep" *ngIf="exp.paciente.telefono">·</span>
+                  <span *ngIf="exp.paciente.telefono">{{ exp.paciente.telefono }}</span>
+                </p>
+              </div>
+              <button type="button" class="smx-btn smx-btn--primary" (click)="prepararResultadoPara(exp.paciente.id, exp.paciente.nombreCompleto, 'nota_consulta')">
+                Registrar nota / resultado
+              </button>
+            </section>
+
+            <!-- Alerta clínica de alergias (uso estricto de rojo semántico) -->
+            <div class="smx-alert smx-alert--err" *ngIf="exp.alergias.length">
+              <ion-icon name="warning-outline"></ion-icon>
+              <span><strong>Alergias activas:</strong> {{ textoAlergias(exp.alergias) }}</span>
+            </div>
+
+            <!-- Pestañas limpias (Medplum) -->
+            <div class="smx-tabs" role="tablist">
+              <button type="button" [class.is-active]="tabExpediente === 'timeline'" (click)="tabExpediente = 'timeline'">Línea de tiempo ({{ eventosTimeline.length }})</button>
+              <button type="button" [class.is-active]="tabExpediente === 'resumen'" (click)="tabExpediente = 'resumen'">Resumen</button>
+              <button type="button" [class.is-active]="tabExpediente === 'notas'" (click)="tabExpediente = 'notas'">Notas ({{ exp.notasConsulta.length }})</button>
+              <button type="button" [class.is-active]="tabExpediente === 'lab'" (click)="tabExpediente = 'lab'">Laboratorio ({{ exp.laboratorio.resultados.length }})</button>
+              <button type="button" [class.is-active]="tabExpediente === 'imagen'" (click)="tabExpediente = 'imagen'">Imagen ({{ exp.imagenologia.informes.length }})</button>
+            </div>
+
+            <!-- Timeline longitudinal desplegable -->
+            <div class="smx-panel" *ngIf="tabExpediente === 'timeline'">
+              <div class="smx-filter-pills">
+                <button type="button" [class.is-active]="filtroTimeline === 'todos'" (click)="filtroTimeline = 'todos'">Todos</button>
+                <button type="button" [class.is-active]="filtroTimeline === 'ficha'" (click)="filtroTimeline = 'ficha'">Fichas</button>
+                <button type="button" [class.is-active]="filtroTimeline === 'interconsulta'" (click)="filtroTimeline = 'interconsulta'">Interconsultas</button>
+                <button type="button" [class.is-active]="filtroTimeline === 'nota'" (click)="filtroTimeline = 'nota'">Notas</button>
+                <button type="button" [class.is-active]="filtroTimeline === 'laboratorio'" (click)="filtroTimeline = 'laboratorio'">Lab</button>
+                <button type="button" [class.is-active]="filtroTimeline === 'imagenologia'" (click)="filtroTimeline = 'imagenologia'">Imagen</button>
+              </div>
+
+              <ol class="smx-timeline" *ngIf="timelineFiltrado.length; else sinEventos">
+                <li *ngFor="let ev of timelineFiltrado" class="smx-tl-item" [class.is-urgent]="ev.urgente">
+                  <span class="smx-tl-dot"></span>
+                  <div class="smx-tl-card" (click)="alternarEvento(ev)">
+                    <div class="smx-tl-head">
+                      <div>
+                        <span class="smx-tl-type">{{ ev.tipoEtiqueta }}</span>
+                        <strong>{{ ev.titulo }}</strong>
+                        <small>{{ ev.subtitulo }}</small>
+                      </div>
+                      <div class="smx-tl-right">
+                        <span class="tabular smx-tl-date">{{ ev.fecha || '—' }}</span>
+                        <span class="smx-badge" [ngClass]="claseEstado(ev.estado, ev.urgente)">{{ ev.estado }}</span>
+                      </div>
+                    </div>
+                    <pre class="smx-tl-detail" *ngIf="ev.expandido">{{ ev.detalle }}</pre>
+                  </div>
+                </li>
+              </ol>
+              <ng-template #sinEventos>
+                <div class="smx-empty-state">
+                  <ion-icon name="time-outline"></ion-icon>
+                  <strong>Sin eventos registrados</strong>
+                  <span>No hay atenciones ni estudios cargados para este filtro.</span>
+                </div>
+              </ng-template>
+            </div>
+
+            <div class="smx-panel" *ngIf="tabExpediente === 'resumen'">
+              <div class="smx-mini-kpis">
+                <div><span>Fichas</span><strong class="tabular">{{ exp.fichas.length }}</strong></div>
+                <div><span>Interconsultas</span><strong class="tabular">{{ exp.interconsultas.length }}</strong></div>
+                <div><span>Notas clínicas</span><strong class="tabular">{{ exp.notasConsulta.length }}</strong></div>
+                <div><span>Laboratorio</span><strong class="tabular">{{ exp.laboratorio.resultados.length }} res.</strong></div>
+                <div><span>Imagenología</span><strong class="tabular">{{ exp.imagenologia.informes.length }} inf.</strong></div>
+              </div>
+            </div>
+
+            <div class="smx-panel" *ngIf="tabExpediente === 'notas'">
+              <div class="smx-list-cards">
+                <article *ngFor="let n of exp.notasConsulta">
+                  <strong class="tabular">{{ n.fecha | date:'dd/MM/yyyy HH:mm' }}</strong>
+                  <p *ngIf="n.analisis"><strong>Análisis:</strong> {{ n.analisis }}</p>
+                  <p *ngIf="n.plan"><strong>Plan:</strong> {{ n.plan }}</p>
+                  <small *ngIf="n.observaciones">{{ n.observaciones }}</small>
+                </article>
+                <div class="smx-empty-state" *ngIf="!exp.notasConsulta.length"><span>Sin notas de consulta registradas.</span></div>
+              </div>
+            </div>
+
+            <div class="smx-panel" *ngIf="tabExpediente === 'lab'">
+              <div class="smx-list-cards">
+                <article *ngFor="let r of exp.laboratorio.resultados">
+                  <strong class="tabular">{{ r.estudio }} · {{ r.fecha }}</strong>
+                  <p>{{ r.valores?.resumen || r.estado }}</p>
+                </article>
+                <div class="smx-empty-state" *ngIf="!exp.laboratorio.resultados.length"><span>Sin resultados de laboratorio.</span></div>
+              </div>
+            </div>
+
+            <div class="smx-panel" *ngIf="tabExpediente === 'imagen'">
+              <div class="smx-list-cards">
+                <article *ngFor="let i of exp.imagenologia.informes">
+                  <strong class="tabular">{{ i.estudio }} · {{ i.fecha }}</strong>
+                  <p><strong>Hallazgos:</strong> {{ i.hallazgos }}</p>
+                  <p><strong>Conclusión:</strong> {{ i.conclusion }}</p>
+                </article>
+                <div class="smx-empty-state" *ngIf="!exp.imagenologia.informes.length"><span>Sin informes de imagenología.</span></div>
+              </div>
+            </div>
+          </ng-container>
+
+          <ng-template #elegirPaciente>
+            <div class="smx-panel smx-empty-state is-tall">
+              <ion-icon name="folder-open-outline"></ion-icon>
+              <strong>Seleccione un paciente</strong>
+              <span>Elija un asegurado en la columna izquierda para visualizar su cabecera clínica y línea de tiempo.</span>
+            </div>
+          </ng-template>
+        </div>
+      </section>
+
+      <!-- ═══ RESULTADOS Y NOTAS (formulario clínico modular) ═══ -->
+      <section *ngIf="vista === 'resultados'" class="smx-panel">
+        <div class="smx-panel__head">
+          <div>
+            <h2>Registrar evaluación, análisis o resultado</h2>
+            <p>Sincronización directa con el expediente clínico en INTEGRA.</p>
+          </div>
+        </div>
+
+        <form class="smx-res-form" (ngSubmit)="guardarResultado()">
+          <!-- Sección 1: Contexto del paciente -->
+          <fieldset class="smx-fieldset">
+            <legend>1. Contexto del paciente y tipo de registro</legend>
+            <div class="smx-form-row">
+              <label class="smx-field">
+                <span>Paciente</span>
+                <select name="pacienteId" [ngModel]="formResultado.pacienteId" (ngModelChange)="alSeleccionarPacienteForm($event)" required>
+                  <option [ngValue]="0">Seleccione un paciente…</option>
+                  <option *ngFor="let p of pacientes" [ngValue]="p.id">{{ p.nombreCompleto }} (CI {{ p.ciCompleto || 'S/D' }})</option>
+                </select>
+              </label>
+              <label class="smx-field">
+                <span>Tipo de registro clínico</span>
+                <select name="tipo" [(ngModel)]="formResultado.tipo">
+                  <option value="nota_consulta">Nota médica externa / Evolución</option>
+                  <option value="interconsulta">Respuesta de ficha derivada</option>
+                  <option value="laboratorio">Resultado de laboratorio</option>
+                  <option value="imagenologia">Informe de imagenología</option>
+                </select>
+              </label>
+            </div>
+            <div class="smx-ctx-bar" *ngIf="pacienteSeleccionadoForm as ps">
+              <span><strong>{{ ps.nombreCompleto }}</strong> · CI {{ ps.ciCompleto || 'S/D' }} · Afiliación {{ ps.estadoAfiliacion }}</span>
+              <span class="smx-badge is-danger" *ngIf="ps.alergiasActivas > 0">{{ ps.alergiasActivas }} alergia(s)</span>
+            </div>
+          </fieldset>
+
+          <!-- Sección 2: Signos vitales (solo nota clínica) -->
+          <fieldset class="smx-fieldset" *ngIf="formResultado.tipo === 'nota_consulta'">
+            <legend>2. Signos vitales (opcional)</legend>
+            <div class="smx-form-row">
+              <label class="smx-field"><span>Presión arterial</span><input type="text" name="pa" [(ngModel)]="formResultado.presionArterial" placeholder="120/80" /></label>
+              <label class="smx-field"><span>Temperatura (°C)</span><input type="number" step="0.1" name="temp" [(ngModel)]="formResultado.temperatura" placeholder="36.5" /></label>
+              <label class="smx-field"><span>SpO₂ (%)</span><input type="number" name="sat" [(ngModel)]="formResultado.saturacion" placeholder="96" /></label>
+              <label class="smx-field"><span>FC (lpm)</span><input type="number" name="fc" [(ngModel)]="formResultado.frecuenciaCardiaca" placeholder="72" /></label>
+            </div>
+          </fieldset>
+
+          <!-- Sección 3: Contenido clínico -->
+          <fieldset class="smx-fieldset">
+            <legend>{{ formResultado.tipo === 'nota_consulta' ? '3. Evaluación SOAP' : '2. Detalle del resultado' }}</legend>
+
+            <ng-container *ngIf="formResultado.tipo === 'nota_consulta'">
+              <label class="smx-field"><span>Subjetivo / Motivo</span><textarea rows="2" name="subjetivo" [(ngModel)]="formResultado.subjetivo"></textarea></label>
+              <label class="smx-field"><span>Análisis / Diagnóstico *</span><textarea rows="3" name="analisis" [(ngModel)]="formResultado.analisis" required></textarea></label>
+              <label class="smx-field"><span>Plan / Indicaciones</span><textarea rows="2" name="plan" [(ngModel)]="formResultado.plan"></textarea></label>
+            </ng-container>
+
+            <ng-container *ngIf="formResultado.tipo === 'interconsulta'">
+              <label class="smx-field"><span>ID Ficha / Interconsulta</span><input type="number" name="interconsultaId" [(ngModel)]="formResultado.interconsultaId" required /></label>
+              <label class="smx-field"><span>Respuesta médica *</span><textarea rows="4" name="respuestaIc" [(ngModel)]="formResultado.analisis" required></textarea></label>
+            </ng-container>
+
+            <ng-container *ngIf="formResultado.tipo === 'laboratorio'">
+              <label class="smx-field"><span>Estudio / Análisis *</span><input type="text" name="estudioLab" [(ngModel)]="formResultado.estudio" placeholder="Ej. Hemograma completo" required /></label>
+              <label class="smx-field"><span>Resultado e interpretación *</span><textarea rows="4" name="resumenLab" [(ngModel)]="formResultado.resumen" required></textarea></label>
+            </ng-container>
+
+            <ng-container *ngIf="formResultado.tipo === 'imagenologia'">
+              <label class="smx-field"><span>Estudio de imagen *</span><input type="text" name="estudioImg" [(ngModel)]="formResultado.estudio" placeholder="Ej. Radiografía de tórax PA" required /></label>
+              <label class="smx-field"><span>Hallazgos *</span><textarea rows="3" name="hallazgos" [(ngModel)]="formResultado.hallazgos" required></textarea></label>
+              <label class="smx-field"><span>Conclusión *</span><textarea rows="2" name="conclusion" [(ngModel)]="formResultado.conclusion" required></textarea></label>
+            </ng-container>
+
+            <label class="smx-field"><span>Observaciones adicionales</span><textarea rows="2" name="obs" [(ngModel)]="formResultado.observaciones"></textarea></label>
+          </fieldset>
+
+          <div class="smx-actions-end">
+            <button type="submit" class="smx-btn smx-btn--primary" [disabled]="guardandoResultado">
+              {{ guardandoResultado ? 'Sincronizando…' : 'Guardar y enviar a INTEGRA' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- COLUMNA LATERAL DERECHA: PERFIL DEL MÉDICO (siempre por encima del sistema) -->
+  <div
+    class="smx-drawer-backdrop"
+    *ngIf="perfilAbierto"
+    (click)="cerrarPerfil()"
+    aria-hidden="true"></div>
+
+  <aside
+    class="smx-profile-drawer glass-base"
+    *ngIf="medico"
+    [class.is-open]="perfilAbierto"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Perfil del médico"
+    (click)="$event.stopPropagation()">
+    <div class="smx-drawer-head">
+      <div>
+        <span class="smx-eyebrow">Perfil Médico</span>
+        <h3>{{ medico.especialidadNombre || medico.cargo }}</h3>
+      </div>
+      <button type="button" class="smx-icon-btn" (click)="cerrarPerfil()" aria-label="Cerrar panel de perfil">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+
+    <div class="smx-profile-head is-vertical">
+      <span class="smx-avatar is-xl">
+        <img *ngIf="avatarFoto" [src]="avatarFoto" [alt]="medico.nombreCompleto" class="smx-avatar-img" />
+        <ng-container *ngIf="!avatarFoto">{{ iniciales(medico.nombreCompleto) }}</ng-container>
+      </span>
+      <div class="smx-profile-head__text is-centered">
+        <strong class="smx-profile-name">{{ medico.nombreCompleto }}</strong>
+        <span class="smx-handle-badge mono">{{ '@' + medico.usuario }}</span>
+        <small class="smx-profile-role">{{ medico.rolNombre }}</small>
+      </div>
+
+      <div class="smx-profile-divider" aria-hidden="true"></div>
+
+      <div class="smx-profile-photo-actions">
+        <input
+          #fotoInput
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          hidden
+          (change)="alSeleccionarFoto($event)" />
+        <button type="button" class="smx-btn smx-btn--primary smx-btn--sm" (click)="fotoInput.click()">
+          <ion-icon name="camera-outline"></ion-icon>
+          <span>{{ avatarFoto ? 'Cambiar foto' : 'Subir foto' }}</span>
+        </button>
+        <button type="button" class="smx-btn smx-btn--ghost smx-btn--sm" *ngIf="avatarFoto" (click)="quitarFoto()">
+          Quitar
+        </button>
+      </div>
+      <p class="smx-profile-err" *ngIf="errorFoto">{{ errorFoto }}</p>
+    </div>
+
+    <section class="smx-drawer-section">
+      <h4>Datos de contacto</h4>
+      <div class="smx-drawer-item">
+        <ion-icon name="call-outline"></ion-icon>
+        <div>
+          <small>Teléfono</small>
+          <strong class="mono">{{ medico.telefono || 'Sin registrar' }}</strong>
+        </div>
+      </div>
+      <div class="smx-drawer-item">
+        <ion-icon name="mail-outline"></ion-icon>
+        <div>
+          <small>Correo electrónico</small>
+          <strong>{{ medico.email || 'Sin registrar' }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="smx-drawer-section">
+      <h4>Dirección del consultorio</h4>
+      <div class="smx-drawer-item">
+        <ion-icon name="business-outline"></ion-icon>
+        <div>
+          <small>Establecimiento / Red</small>
+          <strong>{{ medico.establecimientoNombre }}</strong>
+        </div>
+      </div>
+      <label class="smx-field">
+        <span>Dirección exacta del consultorio</span>
+        <input
+          type="text"
+          [(ngModel)]="consultorioDireccion"
+          (blur)="guardarDireccionLocal()"
+          placeholder="Ej. Av. Arce 2140, Edif. Salud Piso 3" />
+      </label>
+    </section>
+
+    <p class="smx-profile-note">
+      <ion-icon name="sync-outline"></ion-icon>
+      <span>La foto y dirección se guardan localmente y están listas para sincronizarse con el perfil médico en INTEGRA.</span>
+    </p>
+
+    <div class="smx-profile-foot">
+      <button type="button" class="smx-profile-logout" (click)="cerrarSesion()">
+        <ion-icon name="log-out-outline"></ion-icon>
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
+</div>

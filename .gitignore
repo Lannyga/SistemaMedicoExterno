@@ -1,0 +1,20 @@
+# Dependencias y compilaciones
+node_modules/
+frontend/node_modules/
+.angular/
+frontend/.angular/
+www/
+frontend/www/
+dist/
+frontend/dist/
+
+# Entorno y secretos
+.env
+.env.*
+*.local
+
+# Logs y temporales
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

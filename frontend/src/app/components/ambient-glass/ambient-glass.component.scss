@@ -1,0 +1,277 @@
+:host {
+  display: block;
+}
+
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(135deg, #dce8ec 0%, #e9f1f4 48%, #d4e3e8 100%);
+}
+
+:host-context(.ion-palette-dark) .ambient-bg {
+  background: radial-gradient(ellipse 90% 80% at 72% 28%, #07222c 0%, #031118 56%, #01080c 100%);
+}
+
+/* 1. Gradiente atmosférico sutil azul petróleo */
+.ambient-mesh {
+  position: absolute;
+  inset: -15%;
+  background:
+    radial-gradient(ellipse 55% 48% at 78% 18%, rgb(15 118 110 / 16%), transparent 68%),
+    radial-gradient(ellipse 50% 45% at 22% 84%, rgb(10 74 82 / 14%), transparent 66%);
+  will-change: transform;
+  animation: meshBreath 20s linear infinite;
+}
+
+:host-context(.ion-palette-dark) .ambient-mesh {
+  background:
+    radial-gradient(ellipse 55% 50% at 80% 18%, rgb(20 128 134 / 26%), transparent 66%),
+    radial-gradient(ellipse 46% 44% at 14% 86%, rgb(10 66 76 / 22%), transparent 64%);
+}
+
+/* 2. Tarjetas / planos superpuestos en abanico (estilo referencia, tonos azul petróleo) */
+.ambient-cards {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ambient-card {
+  position: absolute;
+  border-radius: 34px;
+  border: 1px solid rgb(255 255 255 / 72%);
+  background: linear-gradient(
+    132deg,
+    rgb(220 235 240 / 82%) 0%,
+    rgb(236 245 248 / 90%) 52%,
+    rgb(255 255 255 / 92%) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 95%),
+    inset -1px 0 0 rgb(255 255 255 / 70%),
+    0 24px 60px rgb(10 48 60 / 12%),
+    0 4px 14px rgb(10 48 60 / 7%);
+  will-change: transform;
+}
+
+:host-context(.ion-palette-dark) .ambient-card {
+  border: 1px solid rgb(82 184 192 / 16%);
+  background: linear-gradient(
+    126deg,
+    rgb(2 12 18 / 94%) 0%,
+    rgb(6 32 42 / 90%) 44%,
+    rgb(14 60 72 / 86%) 78%,
+    rgb(22 86 98 / 84%) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(135 232 232 / 18%),
+    inset -1px 0 0 rgb(94 212 216 / 14%),
+    0 32px 84px rgb(0 0 0 / 62%),
+    0 6px 20px rgb(0 0 0 / 42%);
+}
+
+/* Tarjeta 1: primer plano inferior-izquierdo (recta/sutil ángulo, esquina superior derecha visible) */
+.card-1 {
+  width: 58vw;
+  min-width: 520px;
+  height: 70vh;
+  min-height: 440px;
+  left: -10vw;
+  bottom: -16vh;
+  transform-origin: bottom left;
+  animation: cardLoop1 16s linear infinite;
+}
+
+/* Tarjeta 2: segunda capa en abanico rotada hacia la derecha */
+.card-2 {
+  width: 68vw;
+  min-width: 600px;
+  height: 86vh;
+  min-height: 520px;
+  left: -6vw;
+  top: 4vh;
+  border-radius: 38px;
+  transform-origin: 35% 75%;
+  animation: cardLoop2 20s linear infinite;
+}
+
+/* Tarjeta 3: tercera capa más inclinada detrás de la 2 */
+.card-3 {
+  width: 72vw;
+  min-width: 640px;
+  height: 98vh;
+  min-height: 580px;
+  left: 2vw;
+  top: -8vh;
+  border-radius: 42px;
+  transform-origin: 45% 80%;
+  animation: cardLoop3 24s linear infinite;
+}
+
+/* Tarjeta 4: acento superior-derecho para equilibrar el encuadre en pantallas anchas */
+.card-4 {
+  width: 48vw;
+  min-width: 420px;
+  height: 74vh;
+  min-height: 460px;
+  right: -12vw;
+  top: -18vh;
+  border-radius: 40px;
+  transform-origin: top right;
+  animation: cardLoop4 22s linear infinite;
+}
+
+/* Tarjeta 5: plano profundo inferior-derecho */
+.card-5 {
+  width: 44vw;
+  min-width: 380px;
+  height: 56vh;
+  min-height: 360px;
+  right: -8vw;
+  bottom: -20vh;
+  border-radius: 36px;
+  transform-origin: bottom right;
+  animation: cardLoop5 18s linear infinite;
+}
+
+/* Graduación sutil de profundidad por capa en modo oscuro */
+:host-context(.ion-palette-dark) {
+  .card-1 {
+    background: linear-gradient(122deg, #020b10 0%, #05202a 48%, #104554 84%, #1a6473 100%);
+  }
+  .card-2 {
+    background: linear-gradient(128deg, #031017 0%, #072834 46%, #134f5f 82%, #1d707f 100%);
+  }
+  .card-3 {
+    background: linear-gradient(132deg, #04141d 0%, #082d3b 50%, #155666 86%, #1f7686 100%);
+  }
+  .card-4 {
+    background: linear-gradient(212deg, #020c12 0%, #062531 52%, #124c5c 88%, #1b6a79 100%);
+  }
+  .card-5 {
+    background: linear-gradient(315deg, #020d13 0%, #062430 55%, #114757 90%, #1a6372 100%);
+  }
+}
+
+/* Graduación sutil en modo claro */
+.card-1 {
+  background: linear-gradient(125deg, #d7e6eb 0%, #e9f2f5 52%, #f8fbfc 100%);
+}
+.card-2 {
+  background: linear-gradient(130deg, #cce0e6 0%, #e2eef2 55%, #f4f9fa 100%);
+}
+.card-3 {
+  background: linear-gradient(134deg, #c1d8df 0%, #dae8ed 58%, #eff6f8 100%);
+}
+.card-4 {
+  background: linear-gradient(215deg, #c6dce2 0%, #dfecee 56%, #f5fafb 100%);
+}
+.card-5 {
+  background: linear-gradient(315deg, #cbe0e6 0%, #e3eff3 58%, #f6fafb 100%);
+}
+
+/* 3. Shimmer diagonal muy fino que recorre las aristas iluminadas */
+.ambient-shimmer {
+  position: absolute;
+  inset: -45%;
+  background: linear-gradient(
+    118deg,
+    transparent 38%,
+    rgb(255 255 255 / 32%) 49%,
+    rgb(45 212 191 / 12%) 53%,
+    transparent 62%
+  );
+  mix-blend-mode: soft-light;
+  will-change: transform, opacity;
+  animation: shimmerSweep 10s linear infinite;
+}
+
+:host-context(.ion-palette-dark) .ambient-shimmer {
+  background: linear-gradient(
+    118deg,
+    transparent 38%,
+    rgb(45 212 191 / 12%) 48%,
+    rgb(186 245 245 / 9%) 52%,
+    rgb(15 118 110 / 10%) 56%,
+    transparent 64%
+  );
+  mix-blend-mode: screen;
+}
+
+/* 4. Micro-textura sutil */
+.ambient-grain {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 20% 20%, rgb(255 255 255 / 3%) 0 1px, transparent 1.4px);
+  background-size: 40px 40px;
+}
+
+.ambient-bg.is-paused {
+  .ambient-mesh,
+  .ambient-card,
+  .ambient-shimmer {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes meshBreath {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  25%  { transform: translate3d(2%, -1.5%, 0) scale(1.04); }
+  50%  { transform: translate3d(3%, 1.5%, 0) scale(1.06); }
+  75%  { transform: translate3d(-1.5%, 2%, 0) scale(1.03); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* Trayectorias orbitales cerradas: movimiento continuo y fluido en loop sin frenos */
+@keyframes cardLoop1 {
+  0%   { transform: translate3d(0px, 0px, 0) rotate(0deg); }
+  25%  { transform: translate3d(34px, -24px, 0) rotate(1.8deg); }
+  50%  { transform: translate3d(52px, -8px, 0) rotate(3.2deg); }
+  75%  { transform: translate3d(20px, 16px, 0) rotate(1.4deg); }
+  100% { transform: translate3d(0px, 0px, 0) rotate(0deg); }
+}
+@keyframes cardLoop2 {
+  0%   { transform: translate3d(0px, 0px, 0) rotate(12deg); }
+  25%  { transform: translate3d(28px, 20px, 0) rotate(14.5deg); }
+  50%  { transform: translate3d(56px, -12px, 0) rotate(16.8deg); }
+  75%  { transform: translate3d(18px, -28px, 0) rotate(13.8deg); }
+  100% { transform: translate3d(0px, 0px, 0) rotate(12deg); }
+}
+@keyframes cardLoop3 {
+  0%   { transform: translate3d(0px, 0px, 0) rotate(22deg); }
+  25%  { transform: translate3d(-26px, 22px, 0) rotate(19.5deg); }
+  50%  { transform: translate3d(-44px, -10px, 0) rotate(17.5deg); }
+  75%  { transform: translate3d(-14px, -26px, 0) rotate(20.2deg); }
+  100% { transform: translate3d(0px, 0px, 0) rotate(22deg); }
+}
+@keyframes cardLoop4 {
+  0%   { transform: translate3d(0px, 0px, 0) rotate(-14deg); }
+  25%  { transform: translate3d(-32px, 24px, 0) rotate(-11deg); }
+  50%  { transform: translate3d(-50px, 6px, 0) rotate(-8.5deg); }
+  75%  { transform: translate3d(-16px, -22px, 0) rotate(-12deg); }
+  100% { transform: translate3d(0px, 0px, 0) rotate(-14deg); }
+}
+@keyframes cardLoop5 {
+  0%   { transform: translate3d(0px, 0px, 0) rotate(-9deg); }
+  25%  { transform: translate3d(-26px, -22px, 0) rotate(-6deg); }
+  50%  { transform: translate3d(-46px, 4px, 0) rotate(-4deg); }
+  75%  { transform: translate3d(-18px, 20px, 0) rotate(-7.2deg); }
+  100% { transform: translate3d(0px, 0px, 0) rotate(-9deg); }
+}
+
+@keyframes shimmerSweep {
+  0%   { transform: translateX(-48%) rotate(-8deg); opacity: 0.16; }
+  50%  { transform: translateX(0%) rotate(-8deg); opacity: 0.78; }
+  100% { transform: translateX(48%) rotate(-8deg); opacity: 0.16; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-mesh,
+  .ambient-card,
+  .ambient-shimmer {
+    animation: none;
+  }
+}

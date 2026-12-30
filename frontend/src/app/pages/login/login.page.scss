@@ -1,0 +1,497 @@
+:host {
+  display: block;
+}
+
+.smx-login-content {
+  --background: transparent;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Intro hero logo (aparece grande en el centro → viaja a su posición final)
+   ═══════════════════════════════════════════════════════════════════════ */
+.smx-hero-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: transparent;
+}
+
+.smx-hero-logo-box {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(320px, 72vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition: transform 880ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: heroReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.smx-hero-glow {
+  position: absolute;
+  inset: -28%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 42%, rgb(2 206 203 / 34%), transparent 60%),
+    radial-gradient(circle at 64% 58%, rgb(255 154 46 / 28%), transparent 62%);
+  filter: blur(28px);
+  opacity: 0.9;
+  transition: opacity 720ms ease;
+  animation: heroGlowPulse 1.6s ease-in-out infinite alternate;
+}
+
+.smx-hero-overlay.is-settling .smx-hero-glow {
+  opacity: 0;
+}
+
+.smx-hero-logo-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  max-height: 235px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 28px rgb(0 0 0 / 22%));
+}
+
+:host-context(.ion-palette-dark) .smx-hero-logo-img {
+  filter: drop-shadow(0 14px 36px rgb(0 0 0 / 50%));
+}
+
+@keyframes heroReveal {
+  0% {
+    opacity: 0;
+    filter: blur(12px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes heroGlowPulse {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  100% { transform: scale(1.08); opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Shell y animación escalonada de aparición de textos/controles
+   ═══════════════════════════════════════════════════════════════════════ */
+.smx-shell {
+  position: relative;
+  z-index: 1;
+  width: min(1040px, calc(100% - 32px));
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.smx-anim {
+  transition:
+    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 580ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.smx-shell.intro-hero {
+  .smx-anim {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    filter: blur(6px);
+  }
+  .smx-anim-card {
+    transform: translate3d(0, 10px, 0) scale(0.985);
+    filter: blur(8px);
+  }
+}
+
+.smx-shell.intro-settling,
+.smx-shell.intro-done {
+  .smx-anim {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.smx-shell.intro-settling {
+  .smx-anim-card    { transition-delay: 40ms; }
+  .smx-anim-topbar  { transition-delay: 140ms; }
+  .smx-anim-title   { transition-delay: 240ms; }
+  .smx-anim-sub     { transition-delay: 310ms; }
+  .smx-anim-f1      { transition-delay: 380ms; }
+  .smx-anim-f2      { transition-delay: 460ms; }
+  .smx-anim-f3      { transition-delay: 540ms; }
+  .smx-anim-cta     { transition-delay: 620ms; }
+  .smx-anim-summary { transition-delay: 680ms; }
+  .smx-anim-hint    { transition-delay: 740ms; }
+}
+
+.smx-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.smx-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--smx-glass-base);
+  border: 1px solid var(--smx-glass-border);
+  color: var(--smx-teal);
+  box-shadow: var(--smx-glass-specular), var(--smx-glass-shadow-xs);
+}
+
+/* Switch claro/oscuro con simetría exacta (2 + 26 + 6 + 26 + 2 = 62px internos + 2px borde = 64px) */
+.smx-theme-btn {
+  position: relative;
+  width: 64px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 999px;
+  display: grid;
+  grid-template-columns: 26px 26px;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid rgb(238 121 1 / 45%);
+  background: var(--smx-glass-base);
+  box-shadow: var(--smx-glass-specular), var(--smx-glass-shadow-xs);
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--smx-orange-grad);
+    box-shadow: 0 2px 8px rgb(238 121 1 / 45%);
+    transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  ion-icon {
+    position: relative;
+    z-index: 1;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    transition: color 220ms ease;
+  }
+
+  .sun { color: #1a1007; }
+  .moon { color: var(--smx-muted); }
+
+  &.is-dark::before {
+    transform: translateX(32px);
+  }
+  &.is-dark .sun { color: var(--smx-muted); }
+  &.is-dark .moon { color: #1a1007; }
+}
+
+.smx-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(350px, 0.94fr);
+  border-radius: var(--smx-radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--smx-glass-border);
+  background: var(--smx-glass-base);
+  -webkit-backdrop-filter: blur(var(--smx-blur-base)) saturate(150%);
+  backdrop-filter: blur(var(--smx-blur-base)) saturate(150%);
+  box-shadow: var(--smx-glass-specular), var(--smx-glass-shadow);
+}
+
+/* Panel izquierdo limpio con logotipo protagonista adaptado a claro / oscuro */
+.smx-brand-panel {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(28px, 3.6vw, 48px) clamp(24px, 3vw, 42px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+  border-right: 1px solid var(--smx-glass-border-subtle);
+  background:
+    radial-gradient(circle at 50% 42%, rgb(2 206 203 / 12%), transparent 68%),
+    linear-gradient(160deg, rgb(255 255 255 / 72%), rgb(235 244 246 / 82%));
+}
+
+:host-context(.ion-palette-dark) .smx-brand-panel {
+  background:
+    radial-gradient(circle at 50% 42%, rgb(45 212 191 / 16%), transparent 68%),
+    linear-gradient(160deg, rgb(7 28 38 / 68%), rgb(3 14 20 / 82%));
+}
+
+/* Brillo prismático suave estilo Gemini dentro del panel del logo */
+.smx-brand-shimmer {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: linear-gradient(
+    120deg,
+    transparent 38%,
+    rgb(2 206 203 / 10%) 47%,
+    rgb(255 255 255 / 16%) 51%,
+    rgb(255 154 46 / 10%) 56%,
+    transparent 64%
+  );
+  animation: panelShimmer 10s ease-in-out infinite;
+}
+
+@keyframes panelShimmer {
+  0% { transform: translateX(-34%) rotate(-6deg); opacity: 0.3; }
+  50% { transform: translateX(34%) rotate(-6deg); opacity: 0.85; }
+  100% { transform: translateX(-34%) rotate(-6deg); opacity: 0.3; }
+}
+
+.smx-logo-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.is-hidden {
+    visibility: hidden;
+  }
+}
+
+.smx-logo {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  max-height: 235px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px rgb(12 45 56 / 10%));
+}
+
+:host-context(.ion-palette-dark) .smx-logo {
+  filter: drop-shadow(0 10px 26px rgb(0 0 0 / 42%));
+}
+
+.smx-summary {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  max-width: 360px;
+  font-size: 0.91rem;
+  line-height: 1.55;
+  color: var(--smx-text-secondary);
+
+  strong {
+    color: var(--smx-text);
+    font-weight: 700;
+  }
+}
+
+.smx-form-panel {
+  padding: clamp(26px, 3vw, 42px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+.smx-form-head {
+  h2 {
+    margin: 0;
+    font-size: 1.48rem;
+    font-weight: 800;
+  }
+  p {
+    margin: 4px 0 0;
+    font-size: 0.86rem;
+    color: var(--smx-muted);
+  }
+}
+
+.smx-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--smx-err-bg);
+  border: 1px solid var(--smx-err-border);
+  color: var(--smx-err);
+  font-size: 0.84rem;
+  font-weight: 600;
+  ion-icon { font-size: 18px; }
+}
+
+.smx-form {
+  display: grid;
+  gap: 14px;
+}
+
+.smx-field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--smx-text-secondary);
+}
+
+.smx-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--smx-glass-border-subtle);
+  background: var(--smx-glass-ctrl);
+
+  > ion-icon {
+    font-size: 18px;
+    color: var(--smx-muted);
+    flex-shrink: 0;
+  }
+
+  input,
+  select {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--smx-text);
+    font-size: 0.92rem;
+    font-weight: 500;
+    outline: none;
+    font-family: inherit;
+  }
+
+  select {
+    cursor: pointer;
+    &.is-placeholder {
+      color: var(--smx-muted);
+    }
+  }
+
+  select option {
+    background: #ffffff;
+    color: #0c1f27;
+  }
+
+  &:focus-within {
+    border-color: var(--smx-orange-bright);
+    box-shadow: 0 0 0 3px var(--smx-orange-soft);
+  }
+}
+
+:host-context(.ion-palette-dark) .smx-input-wrap select option {
+  background: #07141c;
+  color: #f8fafc;
+}
+
+.smx-eye {
+  width: 32px;
+  height: 32px;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--smx-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  ion-icon { font-size: 19px; }
+  &:hover { color: var(--smx-text); }
+}
+
+.smx-submit {
+  height: 48px;
+  margin-top: 4px;
+  padding: 0 20px;
+  border: 1px solid rgb(255 215 160 / 45%);
+  border-radius: 999px;
+  cursor: pointer;
+  background: var(--smx-orange-grad);
+  color: #1a1007;
+  font-size: 0.94rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-shadow: var(--smx-orange-glow);
+  transition:
+    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms ease;
+
+  ion-icon {
+    font-size: 19px;
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: default;
+  }
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+  }
+}
+
+.smx-hint {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--smx-muted);
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .smx-shell {
+    min-height: 100dvh;
+    justify-content: flex-start;
+  }
+  .smx-card {
+    grid-template-columns: 1fr;
+  }
+  .smx-brand-panel {
+    border-right: 0;
+    border-bottom: 1px solid var(--smx-glass-border-subtle);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smx-hero-overlay { display: none; }
+  .smx-brand-shimmer { animation: none; }
+  .smx-anim {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}

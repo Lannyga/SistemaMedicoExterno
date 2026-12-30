@@ -1,0 +1,40 @@
+{
+  "name": "sismedex-frontend",
+  "version": "1.0.0",
+  "author": "CSCyRA",
+  "description": "SISMEDEX — Sistema Médico Externo vinculado a Consulta Externa de INTEGRA",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve --port 4231 --host 0.0.0.0 --allowed-hosts all",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "lint": "ng lint"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/animations": "~20.3.24",
+    "@angular/common": "~20.3.24",
+    "@angular/compiler": "~20.3.24",
+    "@angular/core": "~20.3.24",
+    "@angular/forms": "~20.3.24",
+    "@angular/platform-browser": "~20.3.24",
+    "@angular/platform-browser-dynamic": "~20.3.24",
+    "@angular/router": "~20.3.24",
+    "@capacitor/core": "8.4.0",
+    "@capacitor/status-bar": "8.0.2",
+    "@ionic/angular": "^8.8.9",
+    "ionicons": "^7.0.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "~20.3.27",
+    "@angular/cli": "~20.3.27",
+    "@angular/compiler-cli": "~20.3.24",
+    "@angular/language-service": "~20.3.24",
+    "@ionic/angular-toolkit": "^12.0.0",
+    "typescript": "~5.9.0"
+  }
+}

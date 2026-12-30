@@ -1,0 +1,129 @@
+<ion-content [fullscreen]="true" class="smx-login-content">
+  <!-- Logo protagonista animado al abrir la página (viaja hasta su posición inicial) -->
+  <div
+    *ngIf="introFase !== 'done'"
+    class="smx-hero-overlay"
+    [class.is-settling]="introFase === 'settling'"
+    aria-hidden="true">
+    <div class="smx-hero-logo-box" [style.transform]="heroTransform">
+      <div class="smx-hero-glow"></div>
+      <img
+        *ngIf="!oscuro"
+        src="assets/sismedex-logo-claro.png"
+        alt=""
+        class="smx-hero-logo-img"
+      />
+      <img
+        *ngIf="oscuro"
+        src="assets/sismedex-logo-oscuro.png"
+        alt=""
+        class="smx-hero-logo-img"
+      />
+    </div>
+  </div>
+
+  <main
+    class="smx-shell"
+    [class.intro-hero]="introFase === 'hero'"
+    [class.intro-settling]="introFase === 'settling'"
+    [class.intro-done]="introFase === 'done'">
+    <header class="smx-topbar smx-anim smx-anim-topbar">
+      <span class="smx-pill">Red Médica Externa · CSCyRA</span>
+      <button
+        type="button"
+        class="smx-theme-btn"
+        [class.is-dark]="oscuro"
+        (click)="alternarTema()"
+        [attr.aria-label]="oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+        <ion-icon name="sunny-outline" class="sun"></ion-icon>
+        <ion-icon name="moon-outline" class="moon"></ion-icon>
+      </button>
+    </header>
+
+    <section class="smx-card smx-anim smx-anim-card">
+      <div class="smx-brand-panel">
+        <div class="smx-brand-shimmer" aria-hidden="true"></div>
+        <div class="smx-logo-wrap" [class.is-hidden]="introFase !== 'done'">
+          <img
+            #logoTarget
+            *ngIf="!oscuro"
+            src="assets/sismedex-logo-claro.png"
+            alt="SISMEDEX — Sistema Médico Externo"
+            class="smx-logo"
+          />
+          <img
+            #logoTarget
+            *ngIf="oscuro"
+            src="assets/sismedex-logo-oscuro.png"
+            alt="SISMEDEX — Sistema Médico Externo"
+            class="smx-logo"
+          />
+        </div>
+
+        <p class="smx-summary smx-anim smx-anim-summary">
+          Plataforma clínica para médicos externos que trabajan en conjunto con la
+          <strong>Caja de Salud de Caminos y R.A.</strong>
+        </p>
+      </div>
+
+      <div class="smx-form-panel">
+        <div class="smx-form-head">
+          <h2 class="smx-anim smx-anim-title">Acceso Médico</h2>
+          <p class="smx-anim smx-anim-sub">Ingrese con su especialidad y credenciales</p>
+        </div>
+
+        <div class="smx-alert" *ngIf="error" role="alert">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ error }}</span>
+        </div>
+
+        <form (ngSubmit)="ingresar()" class="smx-form" novalidate>
+          <label class="smx-field smx-anim smx-anim-f1">
+            <span>1. Especialidad médica</span>
+            <div class="smx-input-wrap">
+              <ion-icon name="medkit-outline"></ion-icon>
+              <select
+                name="especialidadId"
+                [(ngModel)]="especialidadId"
+                [class.is-placeholder]="especialidadId === null"
+                [disabled]="cargandoEspecialidades"
+                required>
+                <option [ngValue]="null" disabled>
+                  {{ cargandoEspecialidades ? 'Cargando especialidades…' : 'Seleccione su especialidad' }}
+                </option>
+                <option *ngFor="let esp of especialidades" [ngValue]="esp.id">{{ esp.nombre }}</option>
+              </select>
+            </div>
+          </label>
+
+          <label class="smx-field smx-anim smx-anim-f2">
+            <span>2. Usuario</span>
+            <div class="smx-input-wrap">
+              <ion-icon name="person-outline"></ion-icon>
+              <input type="text" name="usuario" [(ngModel)]="usuario" autocomplete="username" placeholder="Ej. cmendoza o admin" required />
+            </div>
+          </label>
+
+          <label class="smx-field smx-anim smx-anim-f3">
+            <span>3. Contraseña</span>
+            <div class="smx-input-wrap">
+              <ion-icon name="lock-closed-outline"></ion-icon>
+              <input [type]="mostrarClave ? 'text' : 'password'" name="contrasena" [(ngModel)]="contrasena" autocomplete="current-password" placeholder="Ingrese su contraseña" required />
+              <button type="button" class="smx-eye" (click)="mostrarClave = !mostrarClave" aria-label="Mostrar u ocultar contraseña">
+                <ion-icon [name]="mostrarClave ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+              </button>
+            </div>
+          </label>
+
+          <button type="submit" class="smx-submit smx-anim smx-anim-cta" [disabled]="cargando">
+            <ion-spinner *ngIf="cargando" name="crescent"></ion-spinner>
+            <ion-icon *ngIf="!cargando" name="log-in-outline"></ion-icon>
+            <span>{{ cargando ? 'Verificando acceso…' : 'Ingresar a SISMEDEX' }}</span>
+          </button>
+        </form>
+
+        <p class="smx-hint smx-anim smx-anim-hint">Caja de Salud de Caminos y R.A. · Integrado con INTEGRA v2.0</p>
+      </div>
+    </section>
+  </main>
+</ion-content>

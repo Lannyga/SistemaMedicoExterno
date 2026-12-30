@@ -1,0 +1,199 @@
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/display.css";
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SISMEDEX — Dark Glass Relief Tokens
+   Fondo sobrio/oscuro → color protagonista en botones, nodos y bordes.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --smx-font-sans: 'Geist', 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  --smx-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ion-font-family: var(--smx-font-sans);
+
+  --smx-orange: #EE7901;
+  --smx-orange-bright: #FF9A2E;
+  --smx-orange-dark: #B45300;
+  --smx-orange-accent-text: #B45300;
+  --smx-orange-grad: linear-gradient(135deg, #FFA23E 0%, #EE7901 100%);
+  --smx-orange-glow: 0 8px 22px rgb(238 121 1 / 38%);
+  --smx-orange-soft: rgb(238 121 1 / 14%);
+
+  --smx-teal: #0F766E;
+  --smx-teal-bright: #2DD4BF;
+  --smx-teal-dark: #0A4A52;
+  --smx-teal-soft: rgb(15 118 110 / 13%);
+
+  --smx-blur-base: 22px;
+  --smx-blur-card: 18px;
+  --smx-blur-ctrl: 12px;
+  --smx-orb-opacity: 0.52;
+
+  /* Modo claro equilibrado con relieve */
+  --smx-canvas: #E6EDF0;
+  --smx-canvas-grad: linear-gradient(145deg, #DCE7EB 0%, #EDF1F4 55%, #E7E1DA 100%);
+
+  --smx-glass-base: rgb(255 255 255 / 86%);
+  --smx-glass-card: rgb(255 255 255 / 92%);
+  --smx-glass-ctrl: rgb(255 255 255 / 82%);
+  --smx-glass-border: rgb(15 48 60 / 16%);
+  --smx-glass-border-subtle: rgb(15 48 60 / 13%);
+  --smx-glass-specular: inset 0 1px 0 rgb(255 255 255 / 95%), inset 0 -1px 0 rgb(15 48 60 / 6%);
+  --smx-glass-shadow: 0 16px 38px rgb(8 32 42 / 14%), 0 2px 6px rgb(8 32 42 / 8%);
+  --smx-glass-shadow-xs: 0 8px 22px rgb(8 32 42 / 10%), 0 1px 3px rgb(8 32 42 / 6%);
+
+  --smx-surface: var(--smx-glass-card);
+  --smx-elevated: #F4F7F9;
+  --smx-sunken: rgb(15 48 60 / 7%);
+  --smx-border: var(--smx-glass-border-subtle);
+  --smx-border-strong: rgb(15 48 60 / 26%);
+
+  --smx-text: #0C1F27;
+  --smx-text-secondary: #2B4550;
+  --smx-muted: #506872;
+
+  --smx-ok: #047857;
+  --smx-ok-bg: rgb(16 185 129 / 14%);
+  --smx-ok-border: rgb(4 120 87 / 32%);
+  --smx-warn: #B45309;
+  --smx-warn-bg: rgb(245 158 11 / 15%);
+  --smx-warn-border: rgb(180 83 9 / 34%);
+  --smx-err: #B91C1C;
+  --smx-err-bg: rgb(239 68 68 / 14%);
+  --smx-err-border: rgb(185 28 28 / 34%);
+  --smx-info: #0F766E;
+  --smx-info-bg: rgb(15 118 110 / 12%);
+
+  --smx-radius: 12px;
+  --smx-radius-lg: 18px;
+  --smx-radius-xl: 22px;
+  --smx-shadow-xs: var(--smx-glass-shadow-xs);
+  --smx-shadow: var(--smx-glass-shadow);
+}
+
+/* Modo oscuro profundo: máximo contraste, bordes luminosos, relieve marcado */
+:root.ion-palette-dark {
+  --smx-teal: #2DD4BF;
+  --smx-teal-soft: rgb(45 212 191 / 14%);
+  --smx-orange-soft: rgb(238 121 1 / 18%);
+  --smx-orange-accent-text: #FFAE52;
+  --smx-orb-opacity: 0.64;
+
+  --smx-canvas: #030C12;
+  --smx-canvas-grad: radial-gradient(ellipse 85% 75% at 50% 0%, #0A222E 0%, #041017 55%, #02080C 100%);
+
+  --smx-glass-base: rgb(7 20 28 / 80%);
+  --smx-glass-card: rgb(10 26 36 / 82%);
+  --smx-glass-ctrl: rgb(16 37 50 / 78%);
+  --smx-glass-border: rgb(45 212 191 / 24%);
+  --smx-glass-border-subtle: rgb(255 255 255 / 13%);
+  --smx-glass-specular:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    inset 0 -1px 0 rgb(0 0 0 / 55%);
+  --smx-glass-shadow: 0 22px 48px rgb(0 0 0 / 62%), 0 2px 8px rgb(0 0 0 / 45%);
+  --smx-glass-shadow-xs: 0 12px 28px rgb(0 0 0 / 48%), 0 1px 4px rgb(0 0 0 / 35%);
+
+  --smx-surface: var(--smx-glass-card);
+  --smx-elevated: rgb(22 48 64 / 72%);
+  --smx-sunken: rgb(3 11 16 / 70%);
+  --smx-border: var(--smx-glass-border-subtle);
+  --smx-border-strong: rgb(255 154 46 / 45%);
+
+  --smx-text: #F8FAFC;
+  --smx-text-secondary: #D4E1E8;
+  --smx-muted: #98B0BC;
+
+  --smx-ok: #34D399;
+  --smx-ok-bg: rgb(16 185 129 / 18%);
+  --smx-ok-border: rgb(52 211 153 / 42%);
+  --smx-warn: #FBBF24;
+  --smx-warn-bg: rgb(245 158 11 / 18%);
+  --smx-warn-border: rgb(251 191 36 / 42%);
+  --smx-err: #F87171;
+  --smx-err-bg: rgb(239 68 68 / 20%);
+  --smx-err-border: rgb(248 113 113 / 44%);
+  --smx-info: #2DD4BF;
+  --smx-info-bg: rgb(45 212 191 / 16%);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--smx-font-sans);
+  background: var(--smx-canvas);
+  color: var(--smx-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+.tabular,
+.mono,
+code,
+pre.smx-tl-detail {
+  font-family: var(--smx-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+ion-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--smx-orange-bright);
+  outline-offset: 2px;
+}
+
+/* Revelado progresivo con desenfoque */
+@keyframes smxBlurReveal {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translate3d(0, 10px, 0) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.glass-base {
+  background: var(--smx-glass-base);
+  border: 1px solid var(--smx-glass-border);
+  box-shadow: var(--smx-glass-specular), var(--smx-glass-shadow);
+  border-radius: var(--smx-radius-xl);
+}
+.glass-card {
+  background: var(--smx-glass-card);
+  border: 1px solid var(--smx-glass-border-subtle);
+  box-shadow: var(--smx-glass-specular), var(--smx-glass-shadow-xs);
+  border-radius: var(--smx-radius-lg);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-base {
+    -webkit-backdrop-filter: blur(var(--smx-blur-base)) saturate(145%);
+    backdrop-filter: blur(var(--smx-blur-base)) saturate(145%);
+  }
+  .glass-card {
+    -webkit-backdrop-filter: blur(var(--smx-blur-card)) saturate(140%);
+    backdrop-filter: blur(var(--smx-blur-card)) saturate(140%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-base, .glass-card { animation: none !important; }
+}
